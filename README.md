@@ -65,3 +65,6 @@ Load the numeric or fictional customer-feedback sample. Exact-column examples: `
 
 ## V4 planner notes
 The model is prompted to return JSON; this is not grammar-constrained decoding. Explicit requests recognized by the rule planner are cross-checked against model plans. This conservative guard can reject legitimate alternative interpretations. Up to three model attempts receive error feedback; if exhausted, only a supported rule-based plan is executed, with the actual mode recorded in the status, trace and JSON export. Unsupported requests can still fail. Model-based accuracy is not established by simulated tests.
+
+### V5 planner update
+Uses WebLLM JSON-schema constrained generation with enumerated tool and column identifiers, simplified prompts and bounded raw-response diagnostics. Schema constraints do not guarantee correct intent. Actual browser inference remains to be validated. 30 automated tests include simulated responses, not live LLM inference.

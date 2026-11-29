@@ -20,3 +20,7 @@ test('fallback is explicitly labeled',async()=>{let x=await runPlanning({q:'Word
 test('valid but wrong plan rejected',async()=>{let x=await runPlanning({q:'Word frequency comment',d:textData,ev:[],mode:'ai',generate:async()=>'{"tool":"missing"}'});assert.equal(x.used,'fallback')});
 test('unsupported request not fabricated by fallback',async()=>{await assert.rejects(runPlanning({q:'Forecast next year',d,ev:[],mode:'ai',generate:async()=> 'invalid'}),/supported plan/)});
 test('frequent words phrasing',()=>assert.equal(rulePlan('Most frequent words in comment',textData).tool,'word_frequency'));
+
+import {outputSchema} from './planner.js';
+test('output schema restricts tools and columns',()=>{let s=outputSchema(textData);assert.ok(s.properties.tool.enum.includes('word_frequency'));assert.ok(!s.properties.tool.enum.includes('shell'));assert.deepEqual(s.properties.column.enum,['id','comment']);assert.deepEqual(s.required,['tool'])});
+test('raw invalid responses retained in audit trace',async()=>{let trace=[];await runPlanning({q:'word frequency comment',d:textData,ev:[],mode:'ai',trace,generate:async(m,s)=>{assert.ok(s.properties.tool.enum.includes('word_frequency'));return '{"tool":"wrong"}'}});assert.ok(trace.some(t=>t.includes('raw response: {"tool":"wrong"}')))});
