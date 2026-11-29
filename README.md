@@ -6,7 +6,11 @@ DataAgent is an AI-assisted portfolio prototype for analyzing CSV datasets witho
 
 ## Try it
 
-After GitHub Pages is enabled, open the repository's Pages URL. Select a sample question and click **Run analysis**. Upload your own CSV (up to 5 MB) and optionally paste a data dictionary. Use exact column names in instant mode.
+Open the [live application](https://sajjhossain.github.io/DataAgent/). Select a sample question and click **Run analysis**. Upload your own CSV (up to 5 MB) and optionally paste a data dictionary. Use exact column names in instant mode.
+
+## Version 2
+
+A sage-green analytics workspace with live dataset metrics, a six-row data preview, responsive layout, and separate results, supporting context and execution trace panels.
 
 ## Features
 
@@ -37,7 +41,7 @@ Upload the contents of this folder to the root of a public GitHub repository. In
 
 ## Evaluation status
 
-Eight Node.js unit tests pass, covering CSV parsing, summary, grouped means, correlation, missing cells, retrieval and invalid inputs. Run `npm test` with Node.js if desired (not required to use the website). Browser navigation was blocked by the development environment; interactive browser behavior and actual WebLLM inference remain unverified. No accuracy or latency benchmark is claimed.
+Ten Node.js unit tests pass, covering CSV parsing, summary, grouped means, correlation, missing cells, retrieval invalid inputs, numeric grouping column order and large-offset correlation. Run `npm test` with Node.js if desired (not required to use the website). Browser navigation was blocked by the development environment; interactive browser behavior and actual WebLLM inference remain unverified. No accuracy or latency benchmark is claimed.
 
 ## Limitations
 
