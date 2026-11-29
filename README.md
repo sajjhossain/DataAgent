@@ -8,7 +8,7 @@ DataAgent is an AI-assisted portfolio prototype for analyzing CSV datasets witho
 
 Open the [live application](https://sajjhossain.github.io/DataAgent/). Select a sample question and click **Run analysis**. Upload your own CSV (up to 5 MB) and optionally paste a data dictionary. Use exact column names in instant mode.
 
-## Version 4
+## Version 6
 
 A sage-green analytics workspace with live dataset metrics, a six-row data preview, responsive layout, and separate results, supporting context and execution trace panels.
 
@@ -47,7 +47,7 @@ Twenty-eight Node.js unit tests pass (including simulated malformed JSON, invent
 
 ## Limitations
 
-Instant mode is not an LLM. The optional AI mode uses SmolLM2-360M-Instruct through WebLLM; it needs WebGPU, shader-f16 support, memory and a first-use model download. The tiny model may select incorrect tools, and numerical checks do not prove that the selected analysis answers the question. Retrieval is lexical, not semantic. The synthetic sample is illustrative, not a real transportation study. Ten analytical tools are implemented. New tools are not independently numerically verified except for a distribution bin-count consistency check. Charts show bar magnitudes with signed numeric labels. Third-party CDN/model availability and GitHub Pages uptime are not guaranteed. The application does not intentionally transmit dataset values to a server; third-party model assets are fetched in AI mode. Do not upload sensitive data without independently reviewing the code and dependencies.
+Instant mode is not an LLM. The optional AI mode uses Qwen2.5-1.5B-Instruct through WebLLM; it needs WebGPU, shader-f16 support, memory and a first-use model download. The tiny model may select incorrect tools, and numerical checks do not prove that the selected analysis answers the question. Retrieval is lexical, not semantic. The synthetic sample is illustrative, not a real transportation study. Ten analytical tools are implemented. New tools are not independently numerically verified except for a distribution bin-count consistency check. Charts show bar magnitudes with signed numeric labels. Third-party CDN/model availability and GitHub Pages uptime are not guaranteed. The application does not intentionally transmit dataset values to a server; third-party model assets are fetched in AI mode. Do not upload sensitive data without independently reviewing the code and dependencies.
 
 ## References
 
@@ -68,3 +68,6 @@ The model is prompted to return JSON; this is not grammar-constrained decoding. 
 
 ### V5 planner update
 Uses WebLLM JSON-schema constrained generation with enumerated tool and column identifiers, simplified prompts and bounded raw-response diagnostics. Schema constraints do not guarantee correct intent. Actual browser inference remains to be validated. 30 automated tests include simulated responses, not live LLM inference.
+
+### V6 planner update
+The deployed V5 model repeatedly selected `summary` for a word-frequency request. V6 changes the model to Qwen2.5 1.5B (larger initial download and GPU memory requirement) and separates constrained tool selection from typed argument generation. Both stages are model-generated, validated and logged; rule-based fallback remains explicitly labeled. The exact V5 failure is included in a simulated regression test. Live inference remains unverified for V6, and simulated tests do not establish model accuracy.
