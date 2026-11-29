@@ -9,3 +9,14 @@ test('distribution counts',()=>assert.equal(execute(rulePlan('distribution x',d)
 test('regression direction',()=>assert.equal(execute(rulePlan('Regression of y on x',d),d).rows[0].slope,2));
 test('outliers',()=>{let a=parseCSV('x\n1\n2\n3\n4\n100');assert.equal(execute(rulePlan('outliers x',a),a).rows[0].value,100)});
 test('text verification is not claimed',()=>assert.equal(execute({tool:'word_frequency',column:'comment'},textData).verified,null));
+import {parsePlan,validatePlan,runPlanning} from './planner.js';
+test('parse fenced model JSON',()=>assert.equal(parsePlan('```json\n{"tool":"missing"}\n```').tool,'missing'));
+test('reject malformed model JSON',()=>assert.throws(()=>parsePlan('no plan'),/JSON/));
+test('reject invented column',()=>assert.throws(()=>validatePlan({tool:'word_frequency',column:'name'},textData),/Unknown column/));
+test('reject wrong data type',()=>assert.throws(()=>validatePlan({tool:'summary',column:'comment'},textData),/number/));
+test('reject unknown tool',()=>assert.throws(()=>validatePlan({tool:'eval'},d),/tool/));
+test('retry both reported failures then succeed',async()=>{let outputs=['no JSON','{"tool":"word_frequency","column":"name"}','{"tool":"word_frequency","column":"comment"}'],trace=[];let x=await runPlanning({q:'Calculate word frequency for comment',d:textData,ev:[],mode:'ai',trace,generate:async messages=>{if(outputs.length===1)assert.match(messages[1].content,/Unknown column: name/);return outputs.shift()}});assert.equal(x.used,'ai');assert.equal(x.attempts,3);assert.equal(trace.filter(t=>t.includes('rejected')).length,2)});
+test('fallback is explicitly labeled',async()=>{let x=await runPlanning({q:'Word frequency comment',d:textData,ev:[],mode:'ai',generate:async()=> 'invalid'});assert.equal(x.used,'fallback');assert.equal(x.attempts,3)});
+test('valid but wrong plan rejected',async()=>{let x=await runPlanning({q:'Word frequency comment',d:textData,ev:[],mode:'ai',generate:async()=>'{"tool":"missing"}'});assert.equal(x.used,'fallback')});
+test('unsupported request not fabricated by fallback',async()=>{await assert.rejects(runPlanning({q:'Forecast next year',d,ev:[],mode:'ai',generate:async()=> 'invalid'}),/supported plan/)});
+test('frequent words phrasing',()=>assert.equal(rulePlan('Most frequent words in comment',textData).tool,'word_frequency'));
